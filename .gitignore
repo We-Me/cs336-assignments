@@ -163,5 +163,5 @@ cython_debug/
 *.zip
 
 data/
-outputs/
+outputs/*_train/
 .vscode/
