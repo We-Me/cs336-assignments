@@ -121,3 +121,25 @@ if __name__ == "__main__":
         special_tokens=["<|endoftext|>"],
         buffer_bytes=64*1024*1024,
     )
+
+    serializing_datasets_stream(
+        input_path="data/TinyStoriesV2-GPT4/TinyStoriesV2-GPT4-valid.txt",
+        out_dir="outputs/tinystories_val",
+        chunk_max_size=1024*1024,
+        split_special_token=b'<|endoftext|>',
+        vocab_filepath="outputs/tinystories_bpe/vocab.pkl",
+        merges_filepath="outputs/tinystories_bpe/merges.pkl",
+        special_tokens=["<|endoftext|>"],
+        buffer_bytes=64*1024*1024,
+    )
+
+    serializing_datasets_stream(
+        input_path="data/owt/owt_valid.txt",
+        out_dir="outputs/expts_owt_val",
+        chunk_max_size=1024*1024,
+        split_special_token=b'<|endoftext|>',
+        vocab_filepath="outputs/expts_owt_bpe/vocab.pkl",
+        merges_filepath="outputs/expts_owt_bpe/merges.pkl",
+        special_tokens=["<|endoftext|>"],
+        buffer_bytes=64*1024*1024,
+    )

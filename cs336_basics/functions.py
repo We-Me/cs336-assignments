@@ -14,6 +14,15 @@ def softmax(x: torch.Tensor, dim: int) -> torch.Tensor:
     return x / x_sum
 
 
+def softmax_with_temperature(x: torch.Tensor, dim: int, t: float, eps: float = 1e-8) -> torch.Tensor:
+    max_values, _ = torch.max(input=x, dim=dim, keepdim=True)
+    x = x - max_values
+    x = x / (t + eps)
+    x = torch.exp(input=x)
+    x_sum = x.sum(dim=dim, keepdim=True)
+    return x / x_sum
+
+
 def cross_entropy_loss(inputs: torch.Tensor, targets: torch.Tensor) -> torch.Tensor:
     max_values, _ = torch.max(input=inputs, dim=-1, keepdim=True)
     logits = inputs - max_values
