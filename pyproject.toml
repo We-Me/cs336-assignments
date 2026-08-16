@@ -61,7 +61,7 @@ name = "tsinghua"
 url = "https://mirrors.tuna.tsinghua.edu.cn/pypi/web/simple/"
 default = true
 
-# PyTorch CUDA 11.8 aliyun PyTorch wheel source
+# PyTorch CUDA 128 aliyun PyTorch wheel source
 [[tool.uv.index]]
 name = "pytorch-cu128"
 url = "https://mirrors.aliyun.com/pytorch-wheels/cu128/"

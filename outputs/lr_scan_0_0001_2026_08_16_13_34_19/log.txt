@@ -1,0 +1,40 @@
+2026-08-16 13:34:19 [INFO] [train.py:55] The logging will save at outputs/lr_scan_0_0001_2026_08_16_13_34_19/log.txt
+2026-08-16 13:34:19 [INFO] [train.py:57] Args:
+{'seed': 0,
+ 'experiment_base': 'lr_scan_0_0001',
+ 'save_root': 'outputs',
+ 'device': 'cuda',
+ 'max_steps': 20000,
+ 'vocab_size': 10000,
+ 'context_length': 256,
+ 'num_layers': 4,
+ 'd_model': 512,
+ 'd_ff': 1344,
+ 'num_heads': 16,
+ 'theta': 10000.0,
+ 'lm_eps': 1e-06,
+ 'lr': 0.0001,
+ 'beta_low': 0.9,
+ 'beta_high': 0.95,
+ 'optim_eps': 1e-08,
+ 'weight_decay': 0.01,
+ 'resume': False,
+ 'checkpoint_file': None,
+ 'train_data_dir': 'outputs/tinystories_train',
+ 'val_data_dir': 'outputs/tinystories_val',
+ 'max_train_samples_per_iter': 128000,
+ 'max_val_samples_per_iter': 320,
+ 'batch_size': 64,
+ 'max_l2_norm': 1.0,
+ 'cosine_min': 1e-06,
+ 'warmup_iters': 400,
+ 'cosine_iters': 20000,
+ 'write_steps': 10,
+ 'val_steps': 1000,
+ 'checkpoint_save_steps': 4000}
+2026-08-16 13:34:19 [INFO] [train.py:62] Device: cuda
+2026-08-16 14:02:44 [INFO] [train.py:192] Saved checkpoint step 4000 to outputs/lr_scan_0_0001_2026_08_16_13_34_19/checkpoint_step_00004000.pt
+2026-08-16 14:30:53 [INFO] [train.py:192] Saved checkpoint step 8000 to outputs/lr_scan_0_0001_2026_08_16_13_34_19/checkpoint_step_00008000.pt
+2026-08-16 14:58:36 [INFO] [train.py:192] Saved checkpoint step 12000 to outputs/lr_scan_0_0001_2026_08_16_13_34_19/checkpoint_step_00012000.pt
+2026-08-16 15:26:16 [INFO] [train.py:192] Saved checkpoint step 16000 to outputs/lr_scan_0_0001_2026_08_16_13_34_19/checkpoint_step_00016000.pt
+2026-08-16 15:54:37 [INFO] [train.py:192] Saved checkpoint step 20000 to outputs/lr_scan_0_0001_2026_08_16_13_34_19/checkpoint_step_00020000.pt

@@ -86,14 +86,14 @@ def train(args: argparse.Namespace):
         data_dir=str(args.train_data_dir),
         batch_size=int(args.batch_size),
         context_length=int(args.context_length),
-        max_samples_per_iter=int(args.max_samples_per_iter),
+        max_samples_per_iter=int(args.max_train_samples_per_iter),
         seed=int(args.seed),
     )
     val_dataset = StreamingDataset(
         data_dir=str(args.val_data_dir),
         batch_size=int(args.batch_size),
         context_length=int(args.context_length),
-        max_samples_per_iter=int(args.max_samples_per_iter),
+        max_samples_per_iter=int(args.max_val_samples_per_iter),
         seed=int(args.seed),
     )
 
@@ -158,8 +158,8 @@ def train(args: argparse.Namespace):
 
         train_loss = loss.item()
         if step % int(args.write_steps) == 0:
-            writer.add_scalar('train loss', train_loss, step)
-            writer.add_scalar('lr', lr, step)
+            writer.add_scalar('metrics/train_loss', train_loss, step)
+            writer.add_scalar('metrics/lr', lr, step)
 
         if step % int(args.val_steps) == 0:
             model.eval()
@@ -180,7 +180,7 @@ def train(args: argparse.Namespace):
 
                 val_dataset.set_epoch(0)
 
-            writer.add_scalar('val loss', val_loss, step)
+            writer.add_scalar('metrics/val_loss', val_loss, step)
 
             last_val_loss = val_loss
 
@@ -223,7 +223,8 @@ if __name__ == '__main__':
     parser.add_argument('--checkpoint_file', type=str, required=False)
     parser.add_argument('--train_data_dir', type=str, required=True)
     parser.add_argument('--val_data_dir', type=str, required=True)
-    parser.add_argument('--max_samples_per_iter', type=int, required=True)
+    parser.add_argument('--max_train_samples_per_iter', type=int, required=True)
+    parser.add_argument('--max_val_samples_per_iter', type=int, required=True)
     parser.add_argument('--batch_size', type=int, required=True)
     parser.add_argument('--max_l2_norm', type=float, required=False, default=1e2)
     parser.add_argument('--cosine_min', type=float, required=False, default=1e-6)

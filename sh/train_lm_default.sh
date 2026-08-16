@@ -8,13 +8,13 @@ PROJECT_DIR="$(cd "${SCRIPT_DIR}/.." && pwd)"
 cd "$PROJECT_DIR"
 
 # 327,680,000 / 256 = 1,280,000
-# 1,280,000 / 32 = 40,000
+# 1,280,000 / 64 = 20,000
 uv run python cs336_basics/train.py \
   --seed 0 \
   --experiment_base default \
   --save_root outputs \
   --device cuda \
-  --max_steps 40000 \
+  --max_steps 20000 \
   --vocab_size 10000 \
   --context_length 256 \
   --num_layers 4 \
@@ -30,12 +30,13 @@ uv run python cs336_basics/train.py \
   --weight_decay 0.01 \
   --train_data_dir outputs/tinystories_train \
   --val_data_dir outputs/tinystories_val \
-  --max_samples_per_iter 128000 \
-  --batch_size 32 \
+  --max_train_samples_per_iter 128000 \
+  --max_val_samples_per_iter 320 \
+  --batch_size 64 \
   --max_l2_norm 1.0 \
   --cosine_min 0.000001 \
-  --warmup_iters 4000 \
-  --cosine_iters 40000 \
+  --warmup_iters 400 \
+  --cosine_iters 20000 \
   --write_steps 10 \
-  --val_steps 400 \
+  --val_steps 1000 \
   --checkpoint_save_steps 4000
