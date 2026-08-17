@@ -11,7 +11,7 @@ def top_p_sample(logits: torch.Tensor, top_p: float):
     q, idx = torch.sort(logits, descending=True)
     k = int((torch.cumsum(q, 0) < top_p).sum()) + 1   # 累计概率达到 p 的前 k 个
     q = q[:k]                                         # 截断
-    u = torch.rand(1) * q.sum()                       # 随机数换算到截断后的总概率
+    u = torch.rand(1, device=q.device) * q.sum()      # 随机数换算到截断后的总概率
     pos = int((torch.cumsum(q, 0) < u).sum())         # u 落在哪个区间
     return int(idx[min(pos, k - 1)])
 
@@ -22,24 +22,34 @@ def generate(
     tokenizer: BPETokenizer,
     device: torch.device,
     prompt: str,
-    max_new_tokens: int = 64,
+    max_new_tokens: int,
+    context_length: int,
     temperature: float = 1.0,
     top_p: float = 0.9,
     eos_token: str = '<|endoftext|>',
 ) -> str:
+    eos_token_ids = tokenizer.encode(eos_token)
     prompt_ids = tokenizer.encode(prompt)
-    seq = torch.tensor(prompt_ids, device=device, dtype=torch.long)
-    eos_token_id = tokenizer.inv_vocab(eos_token.encode("utf-8"))
+    if len(prompt_ids) > context_length:
+        seq = torch.tensor(prompt_ids[-context_length:], device=device, dtype=torch.long).unsqueeze(0)
+    else:
+        seq = torch.tensor(prompt_ids, device=device, dtype=torch.long).unsqueeze(0)
 
     model.eval()
     for _ in range(max_new_tokens):
-        logits = model(torch.tensor(seq).unsqueeze(0))[0, -1]   # (vocab,) 最后一行的 logits
+        logits = model(seq)[0, -1]   # (vocab,) 最后一行的 logits
         logits = softmax_with_temperature(logits, dim=-1, t=temperature)
-        seq.append(top_p_sample(logits, top_p))
-        if seq[-(len(eos_token)):] == eos_token_id:
+        prompt_ids.append(top_p_sample(logits, top_p))
+
+        if prompt_ids[-(len(eos_token_ids)):] == eos_token_ids:
             break
 
-    complete = tokenizer.decode(seq)
+        if len(prompt_ids) > context_length:
+            seq = torch.tensor(prompt_ids[-context_length:], device=device, dtype=torch.long).unsqueeze(0)
+        else:
+            seq = torch.tensor(prompt_ids, device=device, dtype=torch.long).unsqueeze(0)
+
+    complete = tokenizer.decode(prompt_ids)
     return complete
 
 
@@ -66,10 +76,9 @@ def main(args: argparse.Namespace):
         theta=float(args.theta),
         eps=float(args.lm_eps),
     )
-    state_dict = torch.load(str(args.checkpoint_file))
+    state_dict = torch.load(str(args.checkpoint_file), map_location="cpu")
     model.load_state_dict(state_dict=state_dict["model"])
     model.to(device=device)
-    model.train()
 
     complete = generate(
         model=model,
@@ -77,6 +86,7 @@ def main(args: argparse.Namespace):
         device=device,
         prompt=str(args.prompt),
         max_new_tokens=int(args.max_new_tokens),
+        context_length=int(args.context_length),
         temperature=float(args.temperature),
         top_p=float(args.top_p),
         eos_token=str(args.eos_token),
@@ -109,4 +119,4 @@ if __name__ == "__main__":
     parser.add_argument('--lm_eps', type=float, required=False, default=1e-5)
     args = parser.parse_args()
 
-    main()
+    main(args)
