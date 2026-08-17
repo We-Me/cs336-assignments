@@ -68,7 +68,11 @@ def train(args: argparse.Namespace):
         d_model=int(args.d_model),
         d_ff=int(args.d_ff),
         num_heads=int(args.num_heads),
+        activation=str(args.activation),
+        with_rope=(not bool(args.no_rope)),
         theta=float(args.theta),
+        with_norm=(not bool(args.no_norm)),
+        pre_norm=(not bool(args.post_norm)),
         eps=float(args.lm_eps),
     )
     model.to(device=device)
@@ -212,7 +216,11 @@ if __name__ == '__main__':
     parser.add_argument('--d_model', type=int, required=True)
     parser.add_argument('--d_ff', type=int, required=True)
     parser.add_argument('--num_heads', type=int, required=True)
-    parser.add_argument('--theta', type=float, required=True)
+    parser.add_argument('--activation', type=str, required=False, default="swiglu")
+    parser.add_argument('--no_rope', action='store_true', default=False)
+    parser.add_argument('--theta', type=float, required=False, default=10000.0)
+    parser.add_argument('--no_norm', action='store_true', default=False)
+    parser.add_argument('--post_norm', action='store_true', default=False)
     parser.add_argument('--lm_eps', type=float, required=False, default=1e-5)
     parser.add_argument('--lr', type=float, required=True)
     parser.add_argument('--beta_low', type=float, required=False, default=0.90)

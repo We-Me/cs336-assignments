@@ -28,8 +28,9 @@ class CausalMultiHeadSelfAttention(nn.Module):
         self,
         d_model: int,
         num_heads: int,
-        max_seq_len: int | None = None,
-        theta: float |None = None,
+        max_seq_len: int,
+        with_rope: bool,
+        theta: float | None,
         device: torch.device | None = None,
         dtype: torch.dtype | None = None,
     ) -> None:
@@ -44,13 +45,11 @@ class CausalMultiHeadSelfAttention(nn.Module):
         self.v_proj = Linear(d_model, d_model, device, dtype)
         self.o_proj = Linear(d_model, d_model, device, dtype)
 
-        if max_seq_len is not None and theta is not None:
+        if with_rope:
+            if max_seq_len is None or theta is None:
+                raise ValueError("max_seq_len and theta is need as with_rope")
             self.rope = RoPE(theta=theta, d_k=self.head_dim, max_seq_len=max_seq_len, device=device)
-
-    def _apply_rope(self, x: torch.Tensor, token_positions: torch.Tensor) -> torch.Tensor:
-        if self.rope is None:
-            return x
-        return self.rope(x, token_positions)
+        self.with_rope = with_rope
 
     def forward(
         self,
@@ -68,9 +67,11 @@ class CausalMultiHeadSelfAttention(nn.Module):
         k = rearrange(k, "b s (h d) -> (b h) s d", h=self.num_heads, d=self.head_dim)
         v = rearrange(v, "b s (h d) -> (b h) s d", h=self.num_heads, d=self.head_dim)
 
-        if token_positions is not None:
-            q = self._apply_rope(q, token_positions)
-            k = self._apply_rope(k, token_positions)
+        if self.with_rope:
+            if token_positions is None:
+                raise RuntimeError("token_positions is needed as with_rope")
+            q = self.rope(q, token_positions)
+            k = self.rope(k, token_positions)
 
         causal_mask = torch.tril(torch.ones(s, s, device=x.device, dtype=x.dtype), diagonal=0).bool()
         mask = causal_mask if attn_mask is None else causal_mask & attn_mask

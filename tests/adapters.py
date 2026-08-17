@@ -80,8 +80,8 @@ def run_swiglu(
     Returns:
         Float[Tensor, "... d_model"]: Output embeddings of the same shape as the input embeddings.
     """
-    from cs336_basics.modules import PositionWiseFFN
-    ffn = PositionWiseFFN(d_model=d_model, d_ff=d_ff)
+    from cs336_basics.modules import FFN
+    ffn = FFN(d_model=d_model, d_ff=d_ff, activation="swiglu")
     ffn.load_state_dict(
         {
             "linear1.weights": w1_weight,
@@ -146,7 +146,7 @@ def run_multihead_self_attention(
         implementation with the given QKV projection weights and input features.
     """
     from cs336_basics.modules import CausalMultiHeadSelfAttention
-    attn = CausalMultiHeadSelfAttention(d_model, num_heads)
+    attn = CausalMultiHeadSelfAttention(d_model, num_heads, max_seq_len=0, with_rope=False, theta=None)
     attn.load_state_dict({
         "q_proj.weights": q_proj_weight,
         "k_proj.weights": k_proj_weight,
@@ -194,7 +194,7 @@ def run_multihead_self_attention_with_rope(
         implementation with the given QKV projection weights and input features.
     """
     from cs336_basics.modules import CausalMultiHeadSelfAttention
-    attn = CausalMultiHeadSelfAttention(d_model, num_heads, max_seq_len, theta)
+    attn = CausalMultiHeadSelfAttention(d_model, num_heads, max_seq_len=max_seq_len, with_rope=True, theta=theta)
     attn.load_state_dict({
         "q_proj.weights": q_proj_weight,
         "k_proj.weights": k_proj_weight,
@@ -304,7 +304,11 @@ def run_transformer_block(
         d_ff=d_ff,
         num_heads=num_heads,
         max_seq_len=max_seq_len,
-        theta=theta
+        activation="swiglu",
+        with_rope=True,
+        theta=theta,
+        with_norm=True,
+        pre_norm=True,
     )
     block.load_state_dict({
         "norm1.g": weights["ln1.weight"],

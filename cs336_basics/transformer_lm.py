@@ -13,7 +13,11 @@ class TransformerLM(nn.Module):
         d_model: int,
         d_ff: int,
         num_heads: int,
-        theta: float | None = None,
+        activation: str = "swiglu",
+        with_rope: bool = True,
+        theta: float | None = 10000.0,
+        with_norm: bool = True,
+        pre_norm: bool = True,
         eps: float = 1e-5,
         device: torch.device | None = None,
         dtype: torch.dtype | None = None,
@@ -32,7 +36,11 @@ class TransformerLM(nn.Module):
                 d_ff=d_ff,
                 num_heads=num_heads,
                 max_seq_len=context_length,
+                activation=activation,
+                with_rope=with_rope,
                 theta=theta,
+                with_norm=with_norm,
+                pre_norm=pre_norm,
                 eps=eps,
                 device=device,
                 dtype=dtype,
@@ -41,12 +49,15 @@ class TransformerLM(nn.Module):
         ]
         self.layers = nn.Sequential(*layers)
 
-        self.norm = RMSNorm(
-            d_model=d_model,
-            eps=eps,
-            device=device,
-            dtype=dtype,
-        )
+        self.with_norm = with_norm
+        if with_norm:
+            self.norm = RMSNorm(
+                d_model=d_model,
+                eps=eps,
+                device=device,
+                dtype=dtype,
+            )
+
         self.lm_head = Linear(
             in_features=d_model,
             out_features=vocab_size,
@@ -57,5 +68,7 @@ class TransformerLM(nn.Module):
     def forward(self, in_indices: torch.Tensor) -> torch.Tensor:
         x = self.token_embeddings(in_indices)
         x = self.layers(x)
-        x = self.lm_head(self.norm(x))
+        if self.with_norm:
+            x = self.norm(x)
+        x = self.lm_head(x)
         return x
