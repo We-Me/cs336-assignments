@@ -1,0 +1,37 @@
+2026-08-16 22:35:40 [INFO] [train.py:55] The logging will save at /root/autodl-tmp/outputs/batch_lr_scan_16_0_0001_2026_08_16_22_35_40/log.txt
+2026-08-16 22:35:40 [INFO] [train.py:57] Args:
+{'seed': 0,
+ 'experiment_base': 'batch_lr_scan_16_0_0001',
+ 'save_root': '/root/autodl-tmp/outputs',
+ 'device': 'cuda',
+ 'max_steps': 80000,
+ 'vocab_size': 10000,
+ 'context_length': 256,
+ 'num_layers': 4,
+ 'd_model': 512,
+ 'd_ff': 1344,
+ 'num_heads': 16,
+ 'theta': 10000.0,
+ 'lm_eps': 1e-06,
+ 'lr': 0.0001,
+ 'beta_low': 0.9,
+ 'beta_high': 0.95,
+ 'optim_eps': 1e-08,
+ 'weight_decay': 0.01,
+ 'resume': False,
+ 'checkpoint_file': None,
+ 'train_data_dir': '/root/autodl-tmp/cs336/tinystories_train',
+ 'val_data_dir': '/root/autodl-tmp/cs336/tinystories_val',
+ 'max_train_samples_per_iter': 128000,
+ 'max_val_samples_per_iter': 512,
+ 'batch_size': 16,
+ 'max_l2_norm': 1.0,
+ 'cosine_min': 1e-06,
+ 'warmup_iters': 1600,
+ 'cosine_iters': 80000,
+ 'write_steps': 10,
+ 'val_steps': 4000,
+ 'checkpoint_save_steps': 40000}
+2026-08-16 22:35:40 [INFO] [train.py:62] Device: cuda
+2026-08-16 23:06:05 [INFO] [train.py:192] Saved checkpoint step 40000 to /root/autodl-tmp/outputs/batch_lr_scan_16_0_0001_2026_08_16_22_35_40/checkpoint_step_00040000.pt
+2026-08-16 23:35:54 [INFO] [train.py:192] Saved checkpoint step 80000 to /root/autodl-tmp/outputs/batch_lr_scan_16_0_0001_2026_08_16_22_35_40/checkpoint_step_00080000.pt
