@@ -50,7 +50,7 @@ def generate(
             seq = torch.tensor(prompt_ids, device=device, dtype=torch.long).unsqueeze(0)
 
     complete = tokenizer.decode(prompt_ids)
-    return complete
+    return prompt_ids, complete
 
 
 def main(args: argparse.Namespace):
@@ -84,7 +84,7 @@ def main(args: argparse.Namespace):
     model.load_state_dict(state_dict=state_dict["model"])
     model.to(device=device)
 
-    complete = generate(
+    prompt_ids, complete = generate(
         model=model,
         tokenizer=tokenizer,
         device=device,
@@ -95,6 +95,7 @@ def main(args: argparse.Namespace):
         top_p=float(args.top_p),
         eos_token=str(args.eos_token),
     )
+    print(f"total {len(prompt_ids)} tokens")
     print(complete)
 
 

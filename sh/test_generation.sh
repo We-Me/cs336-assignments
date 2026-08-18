@@ -4,7 +4,7 @@ set -euo pipefail
 ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$ROOT_DIR"
 
-PROMPT="${1:-Once upon a time}"
+PROMPT="${1:-Once upon a time, there was a little girl named Lily who lived in a small village. She loved to explore and one day she found}"
 
 CHECKPOINT_FILE="${CHECKPOINT_FILE:-outputs/batch_lr_scan/batch_lr_scan_128_0_0030_2026_08_17_11_21_50/checkpoint_step_00010000.pt}"
 VOCAB_FILE="${VOCAB_FILE:-outputs/tinystories_bpe/vocab.pkl}"
@@ -16,7 +16,7 @@ uv run python -m cs336_basics.generation \
   --checkpoint_file "$CHECKPOINT_FILE" \
   --prompt "$PROMPT" \
   --max_new_tokens 1024 \
-  --temperature 1.0 \
+  --temperature 1.2 \
   --top_p 0.9 \
   --eos_token '<|endoftext|>' \
   --vocab_filepath "$VOCAB_FILE" \
